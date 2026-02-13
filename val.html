@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 3D Surprise</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+background: radial-gradient(circle at top,#ff4d88,#ff0066,#990033);
+font-family:'Poppins',sans-serif;
+color:white;
+text-align:center;
+overflow:hidden;
+min-height:100vh;
+}
+
+/* Falling Hearts */
+.heart-bg{
+position:fixed;
+top:-20px;
+animation:fall linear infinite;
+z-index:0;
+}
+@keyframes fall{
+to{transform:translateY(110vh);}
+}
+
+section{
+display:none;
+min-height:100vh;
+padding:30px 20px;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+animation:fadeScreen 1s ease;
+position:relative;
+z-index:2;
+}
+.active{display:flex;}
+
+@keyframes fadeScreen{
+from{opacity:0;transform:scale(0.9);}
+to{opacity:1;transform:scale(1);}
+}
+
+.glass{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(20px);
+border-radius:25px;
+padding:30px;
+width:95%;
+max-width:420px;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+/* 3D White Bouncy Heart */
+.bouncy-heart{
+font-size:120px;
+color:white;
+text-shadow:
+0 0 15px rgba(255,255,255,0.9),
+0 0 30px rgba(255,255,255,0.7),
+0 0 60px rgba(255,255,255,0.6);
+animation:bounceHeart 1.2s infinite ease-in-out;
+}
+
+@keyframes bounceHeart{
+0%,100%{transform:translateY(0) scale(1);}
+50%{transform:translateY(-20px) scale(1.2);}
+}
+
+h2{
+font-family:'Pacifico',cursive;
+font-size:28px;
+margin:15px 0;
+color:#ffd6ec;
+text-shadow:0 0 15px pink;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:30px;
+cursor:pointer;
+background:white;
+color:#ff0066;
+margin-top:10px;
+font-weight:500;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.progress-container{
+background:white;
+border-radius:20px;
+height:25px;
+width:100%;
+overflow:hidden;
+margin:20px 0;
+}
+.progress{
+background:linear-gradient(to right,#ff1493,#ff66cc);
+height:100%;
+width:0%;
+}
+
+.flip{
+width:100%;
+max-width:420px;
+height:65px;
+margin:12px 0;
+perspective:1000px;
+cursor:pointer;
+}
+.flip-inner{
+position:relative;
+width:100%;
+height:100%;
+transition:transform 0.8s;
+transform-style:preserve-3d;
+}
+.flip.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-front,.flip-back{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+backface-visibility:hidden;
+}
+.flip-front{background:rgba(255,255,255,0.2);font-size:22px;}
+.flip-back{
+transform:rotateY(180deg);
+background:white;
+color:#ff0066;
+padding:10px;
+font-size:14px;
+}
+
+.envelope{
+width:220px;
+height:150px;
+background:linear-gradient(to bottom,#ff99cc,#ff4d88);
+border-radius:15px;
+margin-top:20px;
+cursor:pointer;
+position:relative;
+}
+.envelope:before{
+content:'';
+position:absolute;
+width:100%;
+height:100%;
+background:#ff66aa;
+clip-path:polygon(0 0, 50% 60%, 100% 0);
+transition:1s;
+border-radius:15px;
+}
+.envelope.open:before{transform:rotateX(180deg);}
+
+.note{
+display:none;
+background:white;
+color:#ff0066;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+font-size:14px;
+}
+.show-note{display:block;}
+
+/* Firework Particles */
+.particle{
+position:fixed;
+width:8px;
+height:8px;
+border-radius:50%;
+pointer-events:none;
+animation:explode 1s ease-out forwards;
+}
+@keyframes explode{
+to{
+transform:translate(var(--x),var(--y));
+opacity:0;
+}
+}
+</style>
+</head>
+<body>
+
+<section id="screen1" class="active">
+<div class="glass">
+<div class="bouncy-heart">??</div>
+<h2>Hey Beautiful</h2>
+<h3>Do You Know How Cute You Are ??</h3>
+<button id="openHeart" style="display:none;">Open My Heart</button>
+</div>
+</section>
+
+<section id="screen2">
+<div class="glass">
+<h3>Measuring the Cuteness.....</h3>
+<div class="progress-container">
+<div class="progress" id="progress"></div>
+</div>
+<p id="loadingText">Calculating cuteness.....</p>
+<button id="readMore" style="display:none;">Read More</button>
+</div>
+</section>
+
+<section id="screen3">
+<h2>JUST FOR U</h2>
+<p>Tap to Reveal</p>
+
+<div class="flip" onclick="flipCard(this)"><div class="flip-inner">
+<div class="flip-front">??</div>
+<div class="flip-back">YOU LOOK ADORABLE</div>
+</div></div>
+
+<div class="flip" onclick="flipCard(this)"><div class="flip-inner">
+<div class="flip-front">??</div>
+<div class="flip-back">YOU HAVE A SWEET HEART</div>
+</div></div>
+
+<div class="flip" onclick="flipCard(this)"><div class="flip-inner">
+<div class="flip-front">??</div>
+<div class="flip-back">YOU MAKE ME FEEL BETTER</div>
+</div></div>
+
+<div class="flip" onclick="flipCard(this)"><div class="flip-inner">
+<div class="flip-front">??</div>
+<div class="flip-back">YOU ARE LIKE A CHARM IN MY LIFE</div>
+</div></div>
+
+<div class="flip" onclick="flipCard(this)"><div class="flip-inner">
+<div class="flip-front">??</div>
+<div class="flip-back">YOU MAKE EVERYTHING FEEL MORE SPECIAL</div>
+</div></div>
+
+<button onclick="nextScreen()">SEE MORE >></button>
+</section>
+
+<section id="screen4">
+<h2 style="font-family:'Pacifico';">A LITTLE NOTE FOR U</h2>
+
+<div class="envelope" onclick="openEnvelope(this)">
+<p style="position:absolute;top:55px;width:100%;color:white;">TAP TO OPEN</p>
+</div>
+
+<div class="note" id="note">
+Happy Valentine’s Day to my favorite person. Thank you for filling my days with love, laughter, and unforgettable memories. Being with you makes every ordinary moment feel like a celebration. You are my heart, my joy, and my forever Valentine. Here’s to us, our journey, and a love that grows stronger every single day.
+</div>
+</section>
+
+<script>
+
+/* Falling Hearts */
+setInterval(()=>{
+let heart=document.createElement("div");
+heart.classList.add("heart-bg");
+heart.innerHTML="??";
+heart.style.left=Math.random()*100+"vw";
+heart.style.animationDuration=(3+Math.random()*5)+"s";
+heart.style.fontSize=(15+Math.random()*20)+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),8000);
+},400);
+
+setTimeout(()=>{document.getElementById("openHeart").style.display="block";},7000);
+
+document.getElementById("openHeart").onclick=function(){
+changeScreen("screen2");
+startLoading();
+};
+
+function changeScreen(id){
+document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function startLoading(){
+let progress=document.getElementById("progress");
+let text=document.getElementById("loadingText");
+let readBtn=document.getElementById("readMore");
+let width=0;
+
+let interval=setInterval(()=>{
+if(width>=150){
+clearInterval(interval);
+text.innerHTML="WARNING : too cute too handle";
+readBtn.style.display="block";
+}else{
+width++;
+progress.style.width=width+"%";
+}
+},20);
+
+readBtn.onclick=function(){changeScreen("screen3");}
+}
+
+function flipCard(card){card.classList.toggle("flipped");}
+function nextScreen(){changeScreen("screen4");}
+
+function openEnvelope(env){
+env.classList.add("open");
+document.getElementById("note").classList.add("show-note");
+
+let colors=["#ff4d88","#ffff66","#66ffcc","#ffffff","#ff9933"];
+
+for(let i=0;i<80;i++){
+let particle=document.createElement("div");
+particle.classList.add("particle");
+
+let x=(Math.random()*300-150)+"px";
+let y=(Math.random()*300-150)+"px";
+
+particle.style.setProperty("--x",x);
+particle.style.setProperty("--y",y);
+particle.style.background=colors[Math.floor(Math.random()*colors.length)];
+
+particle.style.left=window.innerWidth/2+"px";
+particle.style.top=window.innerHeight/2+"px";
+
+document.body.appendChild(particle);
+
+setTimeout(()=>particle.remove(),1000);
+}
+}
+
+</script>
+</body>
+</html>
